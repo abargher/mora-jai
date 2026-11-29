@@ -9,11 +9,11 @@
 #include <pins.h>
 
 // pure C headers, must import with extern "C"
-extern "C"
-{
+// extern "C"
+// {
 #include <hardware.hpp>
-#include <jaios.h>
-}
+#include <jaios.hpp>
+// }
 #include <debug.h>
 
 #define INPUT_POLL_WAIT_MS 100

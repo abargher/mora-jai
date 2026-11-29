@@ -1,11 +1,12 @@
 #include <stdio.h>
 
-#include "../lib/mora/mora.h"
-#include "../lib/jaios/jaios.h"
+#include "../lib/mora/mora.hpp"
+#include "../lib/jaios/jaios.hpp"
 #include "random.h"
 #include "puzzles_index.h"
 
-void validate_test_puzzles() {
+void validate_test_puzzles()
+{
     int p_count = sizeof(puzzles) / sizeof(puzzles[0]);
     int s_count = sizeof(solutions) / sizeof(solutions[0]);
     validation_results_t *res = validate_all(p_count, puzzles, s_count, solutions);
@@ -27,9 +28,10 @@ int main()
 {
     validate_test_puzzles();
 
-    jaios_t* os = calloc(sizeof(jaios_t), 1);
+    jaios_t *os = calloc(sizeof(jaios_t), 1);
     init(os);
-    if (!os) {
+    if (!os)
+    {
         return 1;
     }
 }

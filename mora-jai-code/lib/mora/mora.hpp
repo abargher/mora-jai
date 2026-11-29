@@ -58,7 +58,7 @@ jai_board_t make_mora(const char *board);
 char color_to_char(COLOR c);
 COLOR char_to_color(char c);
 
-char *color_to_str(COLOR c);
+const char *color_to_str(COLOR c);
 
 /// @brief Prints state to storage string, i.e. "mora_GBEPYVWRO_UGBE"
 /// @param board

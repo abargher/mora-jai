@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include <mora.h>
+#include <mora.hpp>
 #include <hardware.hpp>
 
 typedef enum

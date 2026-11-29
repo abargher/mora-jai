@@ -1,8 +1,8 @@
 #include <stdlib.h>
 
-#include "mora.h"
+#include "mora.hpp"
 
-const jai_board_t INVALID_BOARD = {.hash_32 = {.upper = ~0, .lower = ~0}};
+const jai_board_t INVALID_BOARD = {.hash_32 = {.upper = (uint32_t)~0, .lower = (uint32_t)~0}};
 
 char color_to_char(COLOR c)
 {
@@ -70,7 +70,7 @@ COLOR char_to_color(char c)
     return MORA_GRAY;
 }
 
-char *color_to_str(COLOR c)
+const char *color_to_str(COLOR c)
 {
     switch (c)
     {
@@ -100,25 +100,25 @@ char *color_to_str(COLOR c)
 
 char *mora_to_str(jai_board_t board)
 {
-    char *str = calloc(20, sizeof(char));
+    char *str = (char *)calloc(20, sizeof(char));
     if (str == NULL)
     {
         return NULL;
     }
     snprintf(str, 20, "mora_%c%c%c%c%c%c%c%c%c_%c%c%c%c",
-             color_to_char(board.board.top_left),
-             color_to_char(board.board.top_center),
-             color_to_char(board.board.top_right),
-             color_to_char(board.board.middle_left),
-             color_to_char(board.board.middle_center),
-             color_to_char(board.board.middle_right),
-             color_to_char(board.board.bottom_left),
-             color_to_char(board.board.bottom_center),
-             color_to_char(board.board.bottom_right),
-             color_to_char(board.board.goal_1),
-             color_to_char(board.board.goal_2),
-             color_to_char(board.board.goal_3),
-             color_to_char(board.board.goal_4));
+             color_to_char((COLOR)board.board.top_left),
+             color_to_char((COLOR)board.board.top_center),
+             color_to_char((COLOR)board.board.top_right),
+             color_to_char((COLOR)board.board.middle_left),
+             color_to_char((COLOR)board.board.middle_center),
+             color_to_char((COLOR)board.board.middle_right),
+             color_to_char((COLOR)board.board.bottom_left),
+             color_to_char((COLOR)board.board.bottom_center),
+             color_to_char((COLOR)board.board.bottom_right),
+             color_to_char((COLOR)board.board.goal_1),
+             color_to_char((COLOR)board.board.goal_2),
+             color_to_char((COLOR)board.board.goal_3),
+             color_to_char((COLOR)board.board.goal_4));
     return str;
 }
 
@@ -163,18 +163,18 @@ jai_board_t make_mora(const char *board)
 
 char *print_mora(jai_board_t board)
 {
-    char *res = calloc(41, sizeof(char));
+    char *res = (char *)calloc(41, sizeof(char));
     snprintf(res, 41, "Mora Jai -- Goal: %c\n%c %c %c\n\n%c %c %c\n\n%c %c %c\n",
-             color_to_char(board.board.goal_1),
-             color_to_char(board.board.top_left),
-             color_to_char(board.board.top_center),
-             color_to_char(board.board.top_right),
-             color_to_char(board.board.middle_left),
-             color_to_char(board.board.middle_center),
-             color_to_char(board.board.middle_right),
-             color_to_char(board.board.bottom_left),
-             color_to_char(board.board.bottom_center),
-             color_to_char(board.board.bottom_right));
+             color_to_char((COLOR)board.board.goal_1),
+             color_to_char((COLOR)board.board.top_left),
+             color_to_char((COLOR)board.board.top_center),
+             color_to_char((COLOR)board.board.top_right),
+             color_to_char((COLOR)board.board.middle_left),
+             color_to_char((COLOR)board.board.middle_center),
+             color_to_char((COLOR)board.board.middle_right),
+             color_to_char((COLOR)board.board.bottom_left),
+             color_to_char((COLOR)board.board.bottom_center),
+             color_to_char((COLOR)board.board.bottom_right));
     return res;
 }
 
@@ -390,7 +390,7 @@ static inline jai_board_t move_red(jai_board_t board, uint8_t move)
 static inline jai_board_t move_orange(jai_board_t board, uint8_t move)
 {
     uint8_t color_counts[MORA_COLOR_COUNT] = {0};
-    COLOR best = MORA_COLOR_COUNT;
+    COLOR best = (COLOR)MORA_COLOR_COUNT;
     ITER_ORTHO_NEIGHBORS(board, move, i)
     {
         COLOR col = mora_get(board, i);

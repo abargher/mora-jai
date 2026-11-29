@@ -3,10 +3,10 @@
 #include <semphr.h>
 #include <LittleFS.h>
 
-extern "C"
-{
-#include <jaios.h>
-}
+// extern "C"
+// {
+#include <jaios.hpp>
+// }
 
 #include <pins.h>
 #include <hardware.hpp>

@@ -41,7 +41,6 @@ void on_button_pressed(void *ctx, button_update_t button)
     event_data_t evt;
     evt.evt = EVT_BUTTON;
     evt.evt_data.button = button;
-
     process_event((jaios_t *)ctx, evt);
 }
 
@@ -50,7 +49,7 @@ void process_event(jaios_t *os, event_data_t evt)
     os->state = callbacks[os->state](os, evt);
 }
 
-BUTTON_COLOR color_to_hardware(COLOR color, bool preview)
+BUTTON_COLOR color_to_hardware(MORA_COLOR color, bool preview)
 {
     if (preview)
     {

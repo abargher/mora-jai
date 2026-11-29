@@ -17,7 +17,7 @@ typedef enum
     MORA_RED,
     MORA_ORANGE,
     MORA_BLUE
-} COLOR;
+} MORA_COLOR;
 
 #define MORA_COLOR_COUNT 10
 
@@ -55,10 +55,10 @@ extern const jai_board_t INVALID_BOARD;
 
 jai_board_t make_mora(const char *board);
 
-char color_to_char(COLOR c);
-COLOR char_to_color(char c);
+char color_to_char(MORA_COLOR c);
+MORA_COLOR char_to_color(char c);
 
-const char *color_to_str(COLOR c);
+const char *color_to_str(MORA_COLOR c);
 
 /// @brief Prints state to storage string, i.e. "mora_GBEPYVWRO_UGBE"
 /// @param board
@@ -74,7 +74,7 @@ char *print_mora(jai_board_t board);
 
 jai_board_t mora_move(jai_board_t board, uint8_t move);
 
-static inline COLOR mora_get(jai_board_t board, uint8_t idx)
+static inline MORA_COLOR mora_get(jai_board_t board, uint8_t idx)
 {
     if (idx > 8)
     {
@@ -83,15 +83,15 @@ static inline COLOR mora_get(jai_board_t board, uint8_t idx)
     uint8_t pair = board.bits[idx >> 1];
     if (idx & 1)
     {
-        return (COLOR)(pair >> 4);
+        return (MORA_COLOR)(pair >> 4);
     }
     else
     {
-        return (COLOR)(pair & 0xF);
+        return (MORA_COLOR)(pair & 0xF);
     }
 }
 
-static inline jai_board_t mora_set(jai_board_t board, uint8_t idx, COLOR color)
+static inline jai_board_t mora_set(jai_board_t board, uint8_t idx, MORA_COLOR color)
 {
     uint8_t pair_val = board.bits[idx >> 1];
     if (idx & 1)

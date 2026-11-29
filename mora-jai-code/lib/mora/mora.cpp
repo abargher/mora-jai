@@ -4,7 +4,7 @@
 
 const jai_board_t INVALID_BOARD = {.hash_32 = {.upper = (uint32_t)~0, .lower = (uint32_t)~0}};
 
-char color_to_char(COLOR c)
+char color_to_char(MORA_COLOR c)
 {
     switch (c)
     {
@@ -32,7 +32,7 @@ char color_to_char(COLOR c)
     return ' ';
 }
 
-COLOR char_to_color(char c)
+MORA_COLOR char_to_color(char c)
 {
     switch (c)
     {
@@ -70,7 +70,7 @@ COLOR char_to_color(char c)
     return MORA_GRAY;
 }
 
-const char *color_to_str(COLOR c)
+const char *color_to_str(MORA_COLOR c)
 {
     switch (c)
     {
@@ -106,19 +106,19 @@ char *mora_to_str(jai_board_t board)
         return NULL;
     }
     snprintf(str, 20, "mora_%c%c%c%c%c%c%c%c%c_%c%c%c%c",
-             color_to_char((COLOR)board.board.top_left),
-             color_to_char((COLOR)board.board.top_center),
-             color_to_char((COLOR)board.board.top_right),
-             color_to_char((COLOR)board.board.middle_left),
-             color_to_char((COLOR)board.board.middle_center),
-             color_to_char((COLOR)board.board.middle_right),
-             color_to_char((COLOR)board.board.bottom_left),
-             color_to_char((COLOR)board.board.bottom_center),
-             color_to_char((COLOR)board.board.bottom_right),
-             color_to_char((COLOR)board.board.goal_1),
-             color_to_char((COLOR)board.board.goal_2),
-             color_to_char((COLOR)board.board.goal_3),
-             color_to_char((COLOR)board.board.goal_4));
+             color_to_char((MORA_COLOR)board.board.top_left),
+             color_to_char((MORA_COLOR)board.board.top_center),
+             color_to_char((MORA_COLOR)board.board.top_right),
+             color_to_char((MORA_COLOR)board.board.middle_left),
+             color_to_char((MORA_COLOR)board.board.middle_center),
+             color_to_char((MORA_COLOR)board.board.middle_right),
+             color_to_char((MORA_COLOR)board.board.bottom_left),
+             color_to_char((MORA_COLOR)board.board.bottom_center),
+             color_to_char((MORA_COLOR)board.board.bottom_right),
+             color_to_char((MORA_COLOR)board.board.goal_1),
+             color_to_char((MORA_COLOR)board.board.goal_2),
+             color_to_char((MORA_COLOR)board.board.goal_3),
+             color_to_char((MORA_COLOR)board.board.goal_4));
     return str;
 }
 
@@ -165,16 +165,16 @@ char *print_mora(jai_board_t board)
 {
     char *res = (char *)calloc(41, sizeof(char));
     snprintf(res, 41, "Mora Jai -- Goal: %c\n%c %c %c\n\n%c %c %c\n\n%c %c %c\n",
-             color_to_char((COLOR)board.board.goal_1),
-             color_to_char((COLOR)board.board.top_left),
-             color_to_char((COLOR)board.board.top_center),
-             color_to_char((COLOR)board.board.top_right),
-             color_to_char((COLOR)board.board.middle_left),
-             color_to_char((COLOR)board.board.middle_center),
-             color_to_char((COLOR)board.board.middle_right),
-             color_to_char((COLOR)board.board.bottom_left),
-             color_to_char((COLOR)board.board.bottom_center),
-             color_to_char((COLOR)board.board.bottom_right));
+             color_to_char((MORA_COLOR)board.board.goal_1),
+             color_to_char((MORA_COLOR)board.board.top_left),
+             color_to_char((MORA_COLOR)board.board.top_center),
+             color_to_char((MORA_COLOR)board.board.top_right),
+             color_to_char((MORA_COLOR)board.board.middle_left),
+             color_to_char((MORA_COLOR)board.board.middle_center),
+             color_to_char((MORA_COLOR)board.board.middle_right),
+             color_to_char((MORA_COLOR)board.board.bottom_left),
+             color_to_char((MORA_COLOR)board.board.bottom_center),
+             color_to_char((MORA_COLOR)board.board.bottom_right));
     return res;
 }
 
@@ -183,9 +183,9 @@ char *print_mora(jai_board_t board)
 /// @param board
 /// @param move
 /// @return
-static inline jai_board_t _swap_ANY_gray(jai_board_t board, uint8_t move, COLOR target)
+static inline jai_board_t _swap_ANY_gray(jai_board_t board, uint8_t move, MORA_COLOR target)
 {
-    COLOR temp = mora_get(board, move);
+    MORA_COLOR temp = mora_get(board, move);
     if (temp == target)
     {
         return mora_set(board, move, MORA_GRAY);
@@ -258,7 +258,7 @@ static inline jai_board_t move_gray(jai_board_t board, uint8_t move)
 static inline jai_board_t move_black(jai_board_t board, uint8_t move)
 {
     uint8_t row_start = 3 * (move / 3);
-    COLOR temp = mora_get(board, row_start + 2);
+    MORA_COLOR temp = mora_get(board, row_start + 2);
     board = mora_set(board, row_start + 2, mora_get(board, row_start + 1));
     board = mora_set(board, row_start + 1, mora_get(board, row_start));
     board = mora_set(board, row_start, temp);
@@ -281,7 +281,7 @@ static inline jai_board_t move_green(jai_board_t board, uint8_t move)
     */
 
     uint8_t other_idx = 8 - move;
-    COLOR temp = mora_get(board, move);
+    MORA_COLOR temp = mora_get(board, move);
     board = mora_set(board, move, mora_get(board, other_idx));
     board = mora_set(board, other_idx, temp);
     return board;
@@ -294,7 +294,7 @@ static inline jai_board_t move_green(jai_board_t board, uint8_t move)
 static inline jai_board_t move_pink(jai_board_t board, uint8_t move)
 {
     uint8_t first_idx = -1;
-    COLOR first_color;
+    MORA_COLOR first_color;
     uint8_t prev_idx;
     ITER_NEIGHBORS(board, move, i)
     {
@@ -323,7 +323,7 @@ static inline jai_board_t move_yellow(jai_board_t board, uint8_t move)
     {
         return board;
     }
-    COLOR prev = mora_get(board, move);
+    MORA_COLOR prev = mora_get(board, move);
     board = mora_set(board, move, mora_get(board, move - 3));
     board = mora_set(board, move - 3, prev);
     return board;
@@ -339,7 +339,7 @@ static inline jai_board_t move_violet(jai_board_t board, uint8_t move)
     {
         return board;
     }
-    COLOR prev = mora_get(board, move);
+    MORA_COLOR prev = mora_get(board, move);
     board = mora_set(board, move, mora_get(board, move + 3));
     board = mora_set(board, move + 3, prev);
     return board;
@@ -351,7 +351,7 @@ static inline jai_board_t move_violet(jai_board_t board, uint8_t move)
 /// @return
 static inline jai_board_t move_white(jai_board_t board, uint8_t move)
 {
-    COLOR self_color = mora_get(board, move);
+    MORA_COLOR self_color = mora_get(board, move);
     board = mora_set(board, move, MORA_GRAY);
     ITER_ORTHO_NEIGHBORS(board, move, i)
     {
@@ -367,10 +367,10 @@ static inline jai_board_t move_white(jai_board_t board, uint8_t move)
 static inline jai_board_t move_red(jai_board_t board, uint8_t move)
 {
     // Need to know if pressed tile was red or blue
-    COLOR red = mora_get(board, move);
+    MORA_COLOR red = mora_get(board, move);
     for (int i = 0; i < 9; i++)
     {
-        COLOR curr = mora_get(board, i);
+        MORA_COLOR curr = mora_get(board, i);
         if (curr == MORA_WHITE)
         {
             board = mora_set(board, i, MORA_BLACK);
@@ -390,10 +390,10 @@ static inline jai_board_t move_red(jai_board_t board, uint8_t move)
 static inline jai_board_t move_orange(jai_board_t board, uint8_t move)
 {
     uint8_t color_counts[MORA_COLOR_COUNT] = {0};
-    COLOR best = (COLOR)MORA_COLOR_COUNT;
+    MORA_COLOR best = (MORA_COLOR)MORA_COLOR_COUNT;
     ITER_ORTHO_NEIGHBORS(board, move, i)
     {
-        COLOR col = mora_get(board, i);
+        MORA_COLOR col = mora_get(board, i);
         color_counts[col]++;
         if (color_counts[col] == 2)
         {
@@ -422,7 +422,7 @@ static inline jai_board_t move_orange(jai_board_t board, uint8_t move)
 /// @return
 static inline jai_board_t move_blue(jai_board_t board, uint8_t move)
 {
-    COLOR center = mora_get(board, 4);
+    MORA_COLOR center = mora_get(board, 4);
     if (center == MORA_BLUE)
     {
         return board;

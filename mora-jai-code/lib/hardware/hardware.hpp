@@ -3,11 +3,8 @@
 
 #include <stdint.h>
 #include <stdbool.h>
-
-#ifdef __cpluspluss
-// extern "C"
-// {
-#endif
+#include <FreeRTOS.h>
+#include <semphr.h>
 
 typedef enum
 {
@@ -41,12 +38,12 @@ typedef struct
 typedef void (*BUTTON_CALLBACK)(void *ctx, button_update_t data);
 
 /*
-Returns TRUE on success, else FALSE. Registered C++ functions MUST be declared with extern "C"
+Returns TRUE on success, else FALSE.
 */
 bool RegisterButtonDownCallback(BUTTON_CALLBACK handler);
 
 /*
-Returns TRUE on success, else FALSE. Registered C++ functions MUST be declared with extern "C"
+Returns TRUE on success, else FALSE.
 */
 bool RegisterButtonUpCallback(BUTTON_CALLBACK handler);
 // TODO: define error values for not enough space, mutex wait timeout, etc
@@ -108,6 +105,9 @@ void SetRGBSingle(uint32_t index, uint32_t color);
 void SetColorMatrix(BUTTON_COLOR *colors);
 void SetColorSingle(uint32_t index, BUTTON_COLOR color);
 
+void LEDUpdateTask(void *parameter);
+void ButtonEventConsumerTask(void *parameter);
+
 /* Latch (servo) functions */
 
 void LatchUnlock();
@@ -131,6 +131,9 @@ typedef enum
     LATCH_UNKNOWN
 } LATCH_STATE;
 
+/* LED functions */
+void SetupPixels();
+
 /* Hardware info functions */
 uint32_t GetBatteryMilliVolts();
 uint32_t GetBatteryPercentage();
@@ -142,7 +145,12 @@ LATCH_STATE GetLastLatchState();
 // write text to screen
 // .... more to come
 
-#ifdef _cplusplus
-// }
-#endif
+/* Queue/events */
+void SetupQueues();
+extern TaskHandle_t LEDUpdateTaskHandle;
+extern TaskHandle_t ButtonPollTaskHandle;
+extern TaskHandle_t ButtonEventConsumerTaskHandle;
+void ToggleLights(void *_ctx, button_update_t updateEvent);
+void ButtonPollTask(void *parameter);
+
 #endif // __HARDWARE_H__

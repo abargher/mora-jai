@@ -3,10 +3,7 @@
 #include <semphr.h>
 #include <LittleFS.h>
 
-// extern "C"
-// {
 #include <jaios.hpp>
-// }
 
 #include <pins.h>
 #include <hardware.hpp>
@@ -14,6 +11,9 @@
 #include <debug.h>
 
 volatile jaios_t OS_CTX = {};
+TaskHandle_t LEDUpdateTaskHandle = NULL;
+TaskHandle_t ButtonPollTaskHandle = NULL;
+TaskHandle_t ButtonEventConsumerTaskHandle = NULL;
 
 void SetupJaiOS()
 {
@@ -119,12 +119,118 @@ bool UnregisterButtonUpCallback(BUTTON_CALLBACK handler)
     return _UnregisterCallback(btn_up_callbacks, btn_up_callback_lock_handle, handler);
 }
 
+void SetupQueues()
+{
+    buttonUpdateQueue = xQueueCreate(QUEUE_SIZE, sizeof(button_update_t));
+    if (buttonUpdateQueue == NULL)
+    {
+        Serial.println("failed to create button queue!");
+        while (1)
+            ;
+    }
+    ledUpdateQueue = xQueueCreate(QUEUE_SIZE, sizeof(ledUpdate_t));
+    if (ledUpdateQueue == NULL)
+    {
+        Serial.println("failed to create LED queue!");
+        while (1)
+            ;
+    }
+}
+
+void SetupPixels()
+{
+    pixels.begin();
+    pixels.clear();
+    pixels.show();
+
+    pixels.setBrightness(10);
+    for (int i = 0; i < NUM_PIXELS; i++)
+    {
+        uint32_t color = pixels.Color(0, 100, 0);
+        pixels.setPixelColor(i, color);
+    }
+    pixels.show();
+}
+
+void LEDUpdateTask(void *parameter)
+{
+    // consume LED Update events
+    // set LED colors accordingly
+    while (true)
+    {
+        ledUpdate_t lightUpdate;
+        if (xQueueReceive(ledUpdateQueue, &lightUpdate, portMAX_DELAY))
+        {
+            uint32_t index = lightUpdate.index;
+            uint32_t color = lightUpdate.color;
+            pixels.setPixelColor(index, color);
+            pixels.show();
+        }
+    }
+}
+
+void ButtonEventConsumerTask(void *parameter)
+{
+    // consume button state events
+    // dispatch corresponding LED Update events
+    while (true)
+    {
+        button_update_t updateEvent;
+        if (xQueueReceive(buttonUpdateQueue, &updateEvent, portMAX_DELAY))
+        {
+            ExecuteCallbacks(updateEvent);
+        }
+    }
+}
+
+bool ledToggleStates[7] = {false, false, false, false, false, false, false};
+
+void ToggleLights(void *_ctx, button_update_t updateEvent)
+{
+    uint32_t buttonIndex = updateEvent.button;
+    bool isButtonPressed = updateEvent.isPressed;
+    if (buttonIndex < 4 && isButtonPressed)
+    {
+        ledToggleStates[buttonIndex] = !ledToggleStates[buttonIndex];
+        Serial.printf("sent event: toggled light %d\n", buttonIndex);
+
+        uint32_t color = ledToggleStates[buttonIndex] ? pixels.Color(0, 100, 100) : pixels.Color(0, 100, 0);
+        ledUpdate_t lightUpdate = {buttonIndex, color};
+        SetRGBSingle(buttonIndex, color);
+    }
+    if (buttonIndex == 4 && isButtonPressed)
+    {
+        ForceLatchUnlock();
+    }
+    if (buttonIndex == 5 && isButtonPressed)
+    {
+        ForceLatchLock();
+    }
+}
+
 void SetRGBMatrix(uint32_t *colors)
 {
+    for (uint32_t i = 0; i < 9; i++)
+    {
+        SetRGBSingle(BTN_INDEX_TO_LEDS[i][0], colors[i]);
+        SetRGBSingle(BTN_INDEX_TO_LEDS[i][1], colors[i]);
+    }
+    for (uint32_t i = 9; i < 13; i++)
+    {
+        SetRGBSingle(BTN_INDEX_TO_LEDS[i][0], colors[i]);
+    }
 }
 
 void SetRGBSingle(uint32_t index, uint32_t color)
 {
+    if (index < 0 || index > 12)
+    {
+        DEBUG_LOG("index %d is not valid, skipping RGB set\n", index);
+        return;
+    }
+
+    ledUpdate_t lightUpdate = {index, color};
+    xQueueSend(ledUpdateQueue, &lightUpdate, 0);
 }
 
 void SetColorMatrix(BUTTON_COLOR *colors)
@@ -169,6 +275,46 @@ void ForceLatchLock()
     */
     servo.write(LATCH_LOCKED_ANGLE);
     // TODO: update latch file
+}
+
+volatile uint32_t buttonsState[16] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+
+int readMux(int channel)
+{
+    // Tell the mux which channel's value to show on MUX_SIGNAL
+    digitalWrite(MUX_CH0, (channel >> 0) & 0x1);
+    digitalWrite(MUX_CH1, (channel >> 1) & 0x1);
+    digitalWrite(MUX_CH2, (channel >> 2) & 0x1);
+    digitalWrite(MUX_CH3, (channel >> 3) & 0x1);
+    vTaskDelay(0.1 / portTICK_PERIOD_MS);
+
+    int val = digitalRead(MUX_SIGNAL);
+
+    return val;
+}
+
+void ButtonPollTask(void *parameter)
+{
+    while (true)
+    {
+        uint32_t readings[16];
+        for (int i = 0; i < 16; i++)
+        {
+            readings[i] = (uint32_t)(!readMux(i));
+        }
+
+        for (uint32_t i = 0; i < 16; i++)
+        {
+            if (readings[i] != buttonsState[i])
+            {
+                buttonsState[i] = readings[i];
+                button_update_t updateEvent = {(BUTTON_NAME)i, (bool)readings[i]};
+                xQueueSend(buttonUpdateQueue, &updateEvent, 0); // 0 returns immediate if queue is full
+                Serial.printf("sent event: button %d changed to %d\n", i, readings[i]);
+            }
+        }
+        vTaskDelay(INPUT_POLL_WAIT_MS / portTICK_PERIOD_MS);
+    }
 }
 
 uint32_t GetBatteryMilliVolts()
@@ -227,12 +373,6 @@ BATTERY_STATE GetBatteryState()
 
 LATCH_STATE GetLastLatchState()
 {
-    // report if latch is open or closed (read latch state file value)
-    // if (!LittleFS.begin(true))
-    // {
-    //     DEBUG_LOG("An Error has occurred while mounting LittleFS");
-    // }
-
     DEBUG_LOG("opening latch state file\n");
     File file = LittleFS.open(LATCH_STATE_FILEPATH);
     if (!file)

@@ -73,10 +73,10 @@ void push_led_state(jai_board_t board, uint8_t corners)
     {
         colors[i] = color_to_hardware(mora_get(board, i), false);
     }
-    colors[9] = color_to_hardware((COLOR)board.board.goal_1, corners & (0b0001));
-    colors[10] = color_to_hardware((COLOR)board.board.goal_2, corners & (0b0010));
-    colors[11] = color_to_hardware((COLOR)board.board.goal_3, corners & (0b0100));
-    colors[12] = color_to_hardware((COLOR)board.board.goal_4, corners & (0b1000));
+    colors[9] = color_to_hardware((MORA_COLOR)board.board.goal_1, corners & (0b0001));
+    colors[10] = color_to_hardware((MORA_COLOR)board.board.goal_2, corners & (0b0010));
+    colors[11] = color_to_hardware((MORA_COLOR)board.board.goal_3, corners & (0b0100));
+    colors[12] = color_to_hardware((MORA_COLOR)board.board.goal_4, corners & (0b1000));
 
     SetColorMatrix(colors);
 }

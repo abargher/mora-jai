@@ -70,7 +70,7 @@ void process_event(jaios_t *os, event_data_t evt);
 
 // OS helper functions
 
-BUTTON_COLOR color_to_hardware(COLOR color, bool preview);
+BUTTON_COLOR color_to_hardware(MORA_COLOR color, bool preview);
 
 void push_led_state(jai_board_t board, uint8_t corners);
 

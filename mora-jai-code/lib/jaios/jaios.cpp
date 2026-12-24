@@ -20,7 +20,7 @@ void jaios_init(jaios_t *os)
     memset(os, 0, sizeof(jaios_t));
 
     os->state = ST_PUZZLE_SOLVED;
-    os->curr_puzzle_idx = 0;
+    os->curr_puzzle_idx = 1;
 
     switch (GetLastLatchState())
     {

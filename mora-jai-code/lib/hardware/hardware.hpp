@@ -6,6 +6,22 @@
 #include <FreeRTOS.h>
 #include <semphr.h>
 
+#define LOG_NONE 0
+#define LOG_CRITICAL 1 << 0
+#define LOG_EVENTS 1 << 1
+#define LOG_BATTERY 1 << 2
+#define LOG_INFO 1 << 3
+
+#define LOG_STATE (LOG_CRITICAL | LOG_BATTERY | LOG_INFO)
+
+#define LOG(LEVEL, ...)             \
+    {                               \
+        if ((LOG_STATE) & (LEVEL))  \
+        {                           \
+            DEBUG_LOG(__VA_ARGS__); \
+        }                           \
+    }
+
 typedef enum
 {
     BT_FACE_0 = 0,
@@ -59,28 +75,27 @@ void SetupEventLocks();
 void ExecuteCallbacks(button_update_t data);
 void SetupJaiOS();
 
-// TODO: determine and assign values for all colors
 typedef enum
 {
     BTN_GRAY = 0x3A3A3A,
     BTN_WHITE = 0xFFFFFF,
-    BTN_VIOLET = 0x000000,
+    BTN_VIOLET = 0xFF00FF,
     BTN_YELLOW = 0xFFFF00,
     BTN_GREEN = 0x00FF00,
     BTN_BLACK = 0x000000,
     BTN_RED = 0xFF0000,
-    BTN_PINK = 0x000000,
-    BTN_ORANGE = 0x000000,
+    BTN_PINK = 0xFFADEB,
+    BTN_ORANGE = 0xFFAD00,
     BTN_BLUE = 0x0000FF,
 
     BTN_WHITE_PREVIEW = 0xFFFFFF,
-    BTN_VIOLET_PREVIEW = 0x000000,
+    BTN_VIOLET_PREVIEW = 0xFF00FF,
     BTN_YELLOW_PREVIEW = 0xFFFF00,
     BTN_GREEN_PREVIEW = 0x00FF00,
     BTN_BLACK_PREVIEW = 0x000000,
     BTN_RED_PREVIEW = 0xFF0000,
-    BTN_PINK_PREVIEW = 0x000000,
-    BTN_ORANGE_PREVIEW = 0x000000,
+    BTN_PINK_PREVIEW = 0xFFADEB,
+    BTN_ORANGE_PREVIEW = 0xFFAD00,
     BTN_BLUE_PREVIEW = 0x0000FF,
 } BUTTON_COLOR;
 

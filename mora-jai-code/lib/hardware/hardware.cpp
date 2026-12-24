@@ -26,12 +26,12 @@ void SetupEventLocks()
     btn_down_callback_lock_handle = xSemaphoreCreateMutexStatic(&btn_down_callback_lock);
     if (btn_down_callback_lock_handle == NULL)
     {
-        DEBUG_LOG("Could not allocate memory for btn_down_callback_lock mutex\n");
+        LOG(LOG_CRITICAL, "Could not allocate memory for btn_down_callback_lock mutex\n");
     }
     btn_up_callback_lock_handle = xSemaphoreCreateMutexStatic(&btn_up_callback_lock);
     if (btn_up_callback_lock_handle == NULL)
     {
-        DEBUG_LOG("Could not allocate memory for btn_up_callback_lock mutex\n");
+        LOG(LOG_CRITICAL, "Could not allocate memory for btn_up_callback_lock mutex\n");
     }
 }
 
@@ -78,7 +78,7 @@ bool _RegisterCallback(volatile BUTTON_CALLBACK *callback_set, SemaphoreHandle_t
     }
     xSemaphoreGive(lock);
 
-    DEBUG_LOG("No free callback slot found.\n");
+    LOG(LOG_CRITICAL, "No free callback slot found.\n");
     return false;
 }
 
@@ -124,14 +124,14 @@ void SetupQueues()
     buttonUpdateQueue = xQueueCreate(QUEUE_SIZE, sizeof(button_update_t));
     if (buttonUpdateQueue == NULL)
     {
-        Serial.println("failed to create button queue!");
+        LOG(LOG_CRITICAL, "failed to create button queue!");
         while (1)
             ;
     }
     ledUpdateQueue = xQueueCreate(QUEUE_SIZE, sizeof(ledUpdate_t));
     if (ledUpdateQueue == NULL)
     {
-        Serial.println("failed to create LED queue!");
+        LOG(LOG_CRITICAL, "failed to create LED queue!");
         while (1)
             ;
     }
@@ -146,7 +146,7 @@ void SetupPixels()
     pixels.setBrightness(10);
     for (int i = 0; i < NUM_PIXELS; i++)
     {
-        uint32_t color = pixels.Color(0, 100, 0);
+        uint32_t color = pixels.Color(0xFF, 0x00, 0x00);
         pixels.setPixelColor(i, color);
     }
     pixels.show();
@@ -165,6 +165,7 @@ void LEDUpdateTask(void *parameter)
             uint32_t color = lightUpdate.color;
             pixels.setPixelColor(index, color);
             pixels.show();
+            LOG(LOG_INFO, "LEDUpdateTask: %d to %x\n", index, color);
         }
     }
 }
@@ -192,7 +193,7 @@ void ToggleLights(void *_ctx, button_update_t updateEvent)
     if (buttonIndex < 4 && isButtonPressed)
     {
         ledToggleStates[buttonIndex] = !ledToggleStates[buttonIndex];
-        Serial.printf("sent event: toggled light %d\n", buttonIndex);
+        LOG(LOG_EVENTS, "sent event: toggled light %d\n", buttonIndex);
 
         uint32_t color = ledToggleStates[buttonIndex] ? pixels.Color(0, 100, 100) : pixels.Color(0, 100, 0);
         ledUpdate_t lightUpdate = {buttonIndex, color};
@@ -223,12 +224,7 @@ void SetRGBMatrix(uint32_t *colors)
 
 void SetRGBSingle(uint32_t index, uint32_t color)
 {
-    if (index < 0 || index > 12)
-    {
-        DEBUG_LOG("index %d is not valid, skipping RGB set\n", index);
-        return;
-    }
-
+    LOG(LOG_INFO, "SetRGBSingle: %d to %x\n", index, color);
     ledUpdate_t lightUpdate = {index, color};
     xQueueSend(ledUpdateQueue, &lightUpdate, 0);
 }
@@ -310,7 +306,8 @@ void ButtonPollTask(void *parameter)
                 buttonsState[i] = readings[i];
                 button_update_t updateEvent = {(BUTTON_NAME)i, (bool)readings[i]};
                 xQueueSend(buttonUpdateQueue, &updateEvent, 0); // 0 returns immediate if queue is full
-                Serial.printf("sent event: button %d changed to %d\n", i, readings[i]);
+
+                LOG(LOG_EVENTS, "sent event: button %d changed to %d\n", i, readings[i]);
             }
         }
         vTaskDelay(INPUT_POLL_WAIT_MS / portTICK_PERIOD_MS);
@@ -321,8 +318,10 @@ uint32_t GetBatteryMilliVolts()
 {
     uint32_t raw_reading = analogReadMilliVolts(BATT_V_PIN);
     uint32_t batt_mv = raw_reading * (BATT_V_R1_VALUE + BATT_V_R2_VALUE) / BATT_V_R2_VALUE;
-    DEBUG_LOG("raw battery reading: %lumV\n", raw_reading);
-    DEBUG_LOG("battery voltage reading: %lumV\n", batt_mv);
+
+    LOG(LOG_BATTERY, "raw battery reading: %lumV\n", raw_reading);
+    LOG(LOG_BATTERY, "battery voltage reading: %lumV\n", batt_mv);
+
     return batt_mv;
 }
 
@@ -373,15 +372,15 @@ BATTERY_STATE GetBatteryState()
 
 LATCH_STATE GetLastLatchState()
 {
-    DEBUG_LOG("opening latch state file\n");
+    LOG(LOG_INFO, "opening latch state file\n");
     File file = LittleFS.open(LATCH_STATE_FILEPATH);
     if (!file)
     {
-        DEBUG_LOG("Failed to open latch state file for reading\n");
+        LOG(LOG_INFO, "Failed to open latch state file for reading\n");
         return LATCH_UNKNOWN;
     }
 
-    DEBUG_LOG("File Content:\n");
+    LOG(LOG_INFO, "File Content:\n");
     while (file.available())
     {
         // TODO: instead, copy file content into buffer, with bounds checks

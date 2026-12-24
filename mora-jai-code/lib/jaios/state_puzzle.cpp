@@ -63,6 +63,7 @@ STATE st_puzzle_callback(jaios_t *os, event_data_t evt_data)
     jai_board_t new_board = mora_move(os->puzzle.curr_state, button);
     os->puzzle.curr_state = new_board;
     push_led_state(new_board, os->puzzle.corners_pressed);
+    LOG(LOG_INFO, "jai state: %s", print_mora(os->puzzle.curr_state));
     return ST_PUZZLE;
 }
 

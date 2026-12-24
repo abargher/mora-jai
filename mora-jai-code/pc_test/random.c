@@ -10,9 +10,9 @@ void random_tests()
     printf("%ld\n", board.hash_64);
     printf("%s\n", print_mora(board));
 
-    board = mora_set(board, 0, BLUE);
-    board = mora_set(board, 1, VIOLET);
-    board = mora_set(board, 2, BLACK);
+    board = mora_set(board, 0, MORA_BLUE);
+    board = mora_set(board, 1, MORA_VIOLET);
+    board = mora_set(board, 2, MORA_BLACK);
 
     printf("%s\n", print_mora(board));
 

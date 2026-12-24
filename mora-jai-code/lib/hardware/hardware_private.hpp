@@ -20,7 +20,7 @@
 #define SERVO_MIN 500
 #define SERVO_MAX 2500
 
-#define QUEUE_SIZE 5
+#define QUEUE_SIZE 64
 
 Servo servo;
 Adafruit_NeoPixel pixels(NUM_PIXELS, LED_DATA_PIN, NEO_GRB + NEO_KHZ800);

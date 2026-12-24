@@ -6,6 +6,7 @@
 
 #include <mora.hpp>
 #include <hardware.hpp>
+#include <debug.h>
 
 typedef enum
 {
